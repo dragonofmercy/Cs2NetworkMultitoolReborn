@@ -41,20 +41,25 @@ With a one-way road, the preview shows the traffic direction with arrows and Ctr
 	<!--Recommended version of the base game to use the mod-->
 	<GameVersion Value="1.6.*" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
-	<ChangeLog>### New
-
-* Curve, Loop, Connection: Home/End shift the ends of the path sideways, for ramps leaving beside the road axis
-* Curve, Loop, Connection: Ctrl+click a segment to use its type for the new road
-* Parallel: drag the preview to set its offset and side
-* Loop, Connection, Parallel: hold Shift while dragging to snap to whole meters
-
-### Changes
-
-* More compact panel, with the shortcuts shown as keycaps and mouse icons
-* The creation modes only show the road type in the panel values
-* Closing the panel resets the current mode
-* Hovering an end node keeps the shortcut hints visible
-* Removed unused images from the package</ChangeLog>
+	<ChangeLog>* New - Curve, Loop, Connection: Home/End shift the ends of the path sideways, for ramps leaving beside the road axis
+* New - Curve, Loop, Connection: Ctrl+click a segment to use its type for the new road
+* New - Parallel: drag the preview to set its offset and side
+* New - Loop, Connection, Parallel: hold Shift while dragging to snap to whole meters
+* Change - More compact panel, with the shortcuts shown as keycaps and mouse icons
+* Change - The creation modes only show the road type in the panel values
+* Change - Closing the panel resets the current mode
+* Change - Hovering an end node keeps the shortcut hints visible
+* Change - Removed unused images and empty native libraries from the package
+* Change - Add node, Remove node, Curve, Loop, Connection, Parallel: what the game refuses (money, overlap, slope...) can no longer be built
+* Change - Curve, Loop, Connection: a path leaving the map is refused
+* Fix - Loop: possible freeze with two segments almost facing each other
+* Fix - Connection: full circles instead of a straight line between aligned ends
+* Fix - Connection: a wider road type no longer blocks a path with an added circle, and shifting an end no longer flips a circle back
+* Fix - Shift, Ctrl and Alt work with the radius, offset and height keys
+* Fix - Releasing Ctrl or Shift before the mouse button no longer clicks a second time
+* Fix - Remove node and Arrange keep the shifted start of a ramp, and a new path starts from the real end of the selected segment
+* Fix - Parallel: easier to grab on slopes, right offset past the ends and around sharp corners, a simple click keeps the automatic offset
+* Fix - One-way direction no longer stays inverted after picking a two-way type</ChangeLog>
 	<!--External link. supported types are discord, github, youtube, twitch, x, paypal, patreon, buymeacoffee, kofi, crowdin, gitlab-->
 	<ExternalLink Type="github" Url="https://github.com/dragonofmercy/NetworkMultitool" />
 </Publish>
