@@ -147,7 +147,11 @@ namespace NetworkMultitool.Geometry
             FirstOffset = old.FirstOffset;
             SecondOffset = old.SecondOffset;
             for (var i = 1; i < old.Last; i++)
+            {
+                // The minimum radius may have grown with the road type.
+                old.arcs[i].Radius = Clamp(old.arcs[i].Radius);
                 arcs.Insert(i, old.arcs[i]);
+            }
         }
 
         /// <summary>Index of the straight between two arcs (never the guide ones) passing within halfWidth of the position, or -1.</summary>

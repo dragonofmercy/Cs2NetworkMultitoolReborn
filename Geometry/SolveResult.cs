@@ -6,5 +6,6 @@ namespace NetworkMultitool.Geometry
         Ok,
         NotIntersect,
         WrongShape,
+        OutOfMap,
     }
 }

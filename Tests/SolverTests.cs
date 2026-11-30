@@ -261,5 +261,61 @@ namespace NetworkMultitool.Tests
             Assert.Equal(Turn.Right, solver.First.Turn);
             Assert.Equal(second, solver.Second.Turn);
         }
+
+        // Two road ends 200 m apart, axes 20 m apart, almost facing each other: only a circle of tens of km would fit.
+        [Theory]
+        [InlineData(2f)]
+        [InlineData(1f)]
+        [InlineData(0.5f)]
+        public void Loop_NearlyOppositeGuides_WrongShape(float degrees)
+        {
+            math.sincos(math.radians(degrees), out var s, out var c);
+            foreach (var sign in new[] { 1f, -1f })
+            {
+                var pts = new List<Point>();
+                var solver = new LoopSolver(P(0, 0, 0, 1, 0), P(200, 0, 20, -c, sign * s), MinRadius, MaxRadius);
+                var result = solver.Solve(80f, pts);
+                Assert.True(result == SolveResult.Ok ? pts.Count < 500 : pts.Count == 0, $"{result}, {pts.Count} points");
+                if (!solver.PossibleDirect)
+                    Assert.Equal(SolveResult.WrongShape, result);
+            }
+        }
+
+        [Fact]
+        public void Connection_AlignedEnds_IsStraight()
+        {
+            for (var i = 0; i < 360; i += 5)
+            {
+                math.sincos(math.radians(i), out var s, out var c);
+                var dir = new float3(c, 0f, s);
+                var start = new Point(new float3(1234.5f, 0f, -876.5f), dir);
+                var end = new Point(start.Position + dir * 200f, -dir);
+                var solver = new ConnectionSolver(start, end, MinRadius, MaxRadius);
+                var pts = new List<Point>();
+                Assert.Equal(SolveResult.Ok, solver.Solve(80f, pts));
+                var length = 0f;
+                for (var j = 1; j < pts.Count; j++)
+                    length += math.distance(pts[j - 1].Position, pts[j].Position);
+                Assert.True(length < 210f, $"{length} m at {i} degrees");
+            }
+        }
+
+        [Fact]
+        public void Connection_CopyFrom_ClampsMiddleRadius()
+        {
+            var start = P(0, 0, 0, 1, 0);
+            var end = P(300, 0, 120, -1, 0);
+            var old = new ConnectionSolver(start, end, 16f, MaxRadius);
+            var pts = new List<Point>();
+            old.Solve(40f, pts);
+            old.InsertArc(1, old.Straights[1].MiddlePoint.Position);
+            old.SetRadius(1, 20f);
+            Assert.Equal(SolveResult.Ok, old.Solve(40f, pts));
+
+            var wider = new ConnectionSolver(start, end, 24f, MaxRadius);
+            wider.CopyFrom(old);
+            Assert.Equal(24f, wider.Arcs[1].Radius, 3);
+            Assert.Equal(SolveResult.Ok, wider.Solve(40f, pts));
+        }
     }
 }

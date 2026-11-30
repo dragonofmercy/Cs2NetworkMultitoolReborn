@@ -12,6 +12,9 @@ namespace NetworkMultitool.Geometry
         // Below this turn the two offset lines are nearly parallel: their intersection is ill-conditioned (float noise far from the origin slides it tens of meters), and the mean is within centimeters.
         private const float SmoothAngle = 0.05f;
 
+        // A closest point this near an edge end (bezier parameter) counts as the end node itself.
+        private const float CornerT = 1e-3f;
+
         /// <summary>edges[i] runs from chain node i to chain node i + 1. Points come back in chain order.</summary>
         public static List<Point> Solve(IReadOnlyList<Bezier4x3> edges, float shift, bool left, float height)
         {
@@ -58,26 +61,36 @@ namespace NetworkMultitool.Geometry
             return result;
         }
 
-        /// <summary>Horizontal distance from position to the closest point of the chain, positive on the left side (the side Solve takes with left = true). Edges are oriented along the chain, as for <see cref="Solve"/>.</summary>
+        /// <summary>Sideways distance from position to the chain, positive on the left side (the side Solve takes with left = true). Past a chain end only the sideways part counts; around a corner, the distance to its node.
+        /// Edges are oriented along the chain, as for <see cref="Solve"/>.</summary>
         public static float SignedOffset(IReadOnlyList<Bezier4x3> edges, float3 position)
         {
-            var signed = float.MaxValue;
+            var distance = float.MaxValue;
+            var index = -1;
+            var t = 0f;
             for (var i = 0; i < edges.Count; i++)
             {
-                var offset = SignedOffset(edges[i], position);
-                if (math.abs(offset) < math.abs(signed))
-                    signed = offset;
+                var d = MathUtils.Distance(edges[i].xz, position.xz, out var edgeT);
+                if (d >= distance)
+                    continue;
+                distance = d;
+                index = i;
+                t = edgeT;
             }
 
-            return edges.Count > 0 ? signed : 0f;
-        }
+            if (index < 0)
+                return 0f;
 
-        /// <summary><see cref="SignedOffset(IReadOnlyList{Bezier4x3}, float3)"/> for a single edge.</summary>
-        public static float SignedOffset(Bezier4x3 edge, float3 position)
-        {
-            var distance = MathUtils.Distance(edge.xz, position.xz, out var t);
-            var closest = MathUtils.Position(edge, t);
-            return Vec.DotXZ(Vec.Turn90(Vec.NormalizeXZ(MathUtils.Tangent(edge, t)), false), position - closest) >= 0f ? distance : -distance;
+            var edge = edges[index];
+            var delta = position - MathUtils.Position(edge, t);
+            // Index of the edge entering the closest inner node, if any.
+            var corner = t < CornerT ? index - 1 : t > 1f - CornerT ? index : -1;
+            if (corner < 0 || corner >= edges.Count - 1)
+                return Vec.DotXZ(Vec.Turn90(Vec.NormalizeXZ(MathUtils.Tangent(edge, t)), false), delta);
+
+            // One tangent alone gives the wrong side on part of a sharp corner's outer sector, the bisector does not.
+            var direction = Vec.NormalizeXZ(MathUtils.EndTangent(edges[corner])) + Vec.NormalizeXZ(MathUtils.StartTangent(edges[corner + 1]));
+            return Vec.DotXZ(Vec.Turn90(direction, false), delta) >= 0f ? distance : -distance;
         }
 
         private static float3 Offset(float3 position, float3 dir, float shift, bool left, float height) => position + Vec.Turn90(dir, !left) * shift + new float3(0f, height, 0f);

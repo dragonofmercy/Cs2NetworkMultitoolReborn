@@ -142,5 +142,33 @@ namespace NetworkMultitool.Tests
             var points = ParallelSolver.Solve(edges, 6f, left, 0f);
             Assert.Equal(expected, ParallelSolver.SignedOffset(edges, (points[0].Position + points[1].Position) / 2f), 3);
         }
+
+        [Theory]
+        [InlineData(-20f, 150f, 20f)]
+        [InlineData(-20f, 200f, 20f)]
+        [InlineData(-0.1f, 200f, 0.1f)]
+        [InlineData(0.1f, 200f, -0.1f)]
+        [InlineData(5f, -80f, -5f)]
+        public void SignedOffset_PastTheEnds_IsSideways(float x, float z, float expected)
+        {
+            var edges = new[] { Line(new float3(0, 0, 0), new float3(0, 0, 100)) };
+            Assert.Equal(expected, ParallelSolver.SignedOffset(edges, new float3(x, 0, z)), 3);
+        }
+
+        // 120 degree left turn: the whole outer sector of the corner is on the right.
+        [Theory]
+        [InlineData(-85f)]
+        [InlineData(-30f)]
+        [InlineData(5f)]
+        [InlineData(25f)]
+        public void SignedOffset_OuterSectorOfSharpCorner_IsOuterSide(float degrees)
+        {
+            float3 Dir(float angle) => new float3(-math.sin(math.radians(angle)), 0f, math.cos(math.radians(angle)));
+            var node = new float3(0, 0, 100);
+            var left = new[] { Line(float3.zero, node), Line(node, node + Dir(120f) * 100f) };
+            Assert.Equal(-12f, ParallelSolver.SignedOffset(left, node + Dir(degrees) * 12f), 2);
+            var right = new[] { Line(float3.zero, node), Line(node, node + Dir(-120f) * 100f) };
+            Assert.Equal(12f, ParallelSolver.SignedOffset(right, node + Dir(-degrees) * 12f), 2);
+        }
     }
 }

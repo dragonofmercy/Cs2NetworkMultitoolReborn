@@ -156,7 +156,8 @@ namespace NetworkMultitool.Geometry
             minInsideRadius = minPossibleRadius;
             maxInsideRadius = tan * math.min(startT, endT);
             minOutsideRadius = math.max(tan * math.max(-math.min(startT, 0f), -math.min(endT, 0f)), minPossibleRadius);
-            maxOutsideRadius = math.max(minOutsideRadius + 200f, maxPossibleRadius);
+            // Below the minimum when the guides are nearly opposite: the shape is then refused (CS1 allowed min + 200, a circle of tens of km).
+            maxOutsideRadius = maxPossibleRadius;
         }
     }
 }

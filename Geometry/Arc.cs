@@ -57,7 +57,8 @@ namespace NetworkMultitool.Geometry
                 var angle = Vec.Angle(StartDir, EndDir);
                 if (ClockWise)
                     angle = -angle;
-                return angle < 0f ? angle + 2f * math.PI : angle;
+                // Float noise makes a zero angle slightly negative: it must not become a full circle.
+                return angle < -1e-3f ? angle + 2f * math.PI : math.max(angle, 0f);
             }
         }
 
