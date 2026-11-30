@@ -37,11 +37,24 @@ With a one-way road, the preview shows the traffic direction with arrows and Ctr
 	<!--Link to the forum post where the mod can be discussed-->
 	<ForumLink Value="" />
 	<!--Version of the mod-->
-	<ModVersion Value="1.0" />
+	<ModVersion Value="1.1" />
 	<!--Recommended version of the base game to use the mod-->
 	<GameVersion Value="1.6.*" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
-	<ChangeLog Value="Initial version" />
+	<ChangeLog>### New
+
+* Curve, Loop, Connection: Home/End shift the ends of the path sideways, for ramps leaving beside the road axis
+* Curve, Loop, Connection: Ctrl+click a segment to use its type for the new road
+* Parallel: drag the preview to set its offset and side
+* Loop, Connection, Parallel: hold Shift while dragging to snap to whole meters
+
+### Changes
+
+* More compact panel, with the shortcuts shown as keycaps and mouse icons
+* The creation modes only show the road type in the panel values
+* Closing the panel resets the current mode
+* Hovering an end node keeps the shortcut hints visible
+* Removed unused images from the package</ChangeLog>
 	<!--External link. supported types are discord, github, youtube, twitch, x, paypal, patreon, buymeacoffee, kofi, crowdin, gitlab-->
 	<ExternalLink Type="github" Url="https://github.com/dragonofmercy/NetworkMultitool" />
 </Publish>
