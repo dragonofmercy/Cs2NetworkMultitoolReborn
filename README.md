@@ -71,7 +71,7 @@ dotnet build NetworkMultitool.csproj -c Release
 dotnet test Tests/NetworkMultitool.Tests.csproj
 ```
 
-To work on the UI, run `npm run dev` in `UI/`: webpack watches the sources and writes straight into the deployed mod folder. Start the game with the `--uiDeveloperMode` launch option and it reloads the UI on each change; the UI DevTools are then at `http://localhost:9444`. C# changes still need a `dotnet build` and a game restart.
+To work on the UI, run `npm run dev` in `UI/`: webpack watches the sources and writes straight into the deployed mod folder. Start the game with the `--uiDeveloperMode` launch option and it reloads the UI on each change; the UI DevTools are then at `http://localhost:9444`. C# changes still need a `dotnet build` and a game restart. Watch mode does not update `UI/dist`: run `npm run build` before that `dotnet build`, or it redeploys the older UI (publishing runs it by itself).
 
 Requirements: the CS2 modding toolchain (environment variables `CSII_TOOLPATH`, `CSII_USERDATAPATH`, `CSII_LOCALMODSPATH`), Node >= 18 and npm. Bun is not used.
 

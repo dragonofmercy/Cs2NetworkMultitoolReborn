@@ -85,6 +85,8 @@
     </ItemGroup>
 
     <Target Name="DeployUI" AfterTargets="DeployWIP">
+        <!-- Publishing: npm run dev does not write UI/dist, which may hold an older UI. -->
+        <Exec Condition="'$(ModPublisherCommand)' != ''" Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)\UI" />
         <ItemGroup><UIFiles Include="$(MSBuildProjectDirectory)\UI\dist\**\*.*" /></ItemGroup>
         <Warning Condition="'@(UIFiles)' == ''" Text="UI/dist is empty: run npm run build in UI first" />
         <!-- The images folder only holds UI files: clear it so removed icons are not published. -->
