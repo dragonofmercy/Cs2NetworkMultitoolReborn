@@ -45,17 +45,18 @@ namespace NetworkMultitool
     [SettingsUIKeyboardAction(ToolActions.ModeCurve, Usages.kDefaultUsage, Usages.kToolUsage)]
     [SettingsUIKeyboardAction(ToolActions.ModeParallel, Usages.kDefaultUsage, Usages.kToolUsage)]
     [SettingsUIKeyboardAction(ToolActions.Apply, Usages.kToolUsage)]
-    [SettingsUIKeyboardAction(ToolActions.RadiusUp, Usages.kToolUsage)]
-    [SettingsUIKeyboardAction(ToolActions.RadiusDown, Usages.kToolUsage)]
-    [SettingsUIKeyboardAction(ToolActions.OffsetUp, Usages.kToolUsage)]
-    [SettingsUIKeyboardAction(ToolActions.OffsetDown, Usages.kToolUsage)]
-    [SettingsUIKeyboardAction(ToolActions.HeightUp, Usages.kToolUsage)]
-    [SettingsUIKeyboardAction(ToolActions.HeightDown, Usages.kToolUsage)]
+    // Ignore: the step keys also fire while Shift, Ctrl or Alt is held, which sets the step (ToolContext.StepMultiplier).
+    [SettingsUIKeyboardAction(ToolActions.RadiusUp, modifierOptions: ModifierOptions.Ignore, usages: new[] { Usages.kToolUsage })]
+    [SettingsUIKeyboardAction(ToolActions.RadiusDown, modifierOptions: ModifierOptions.Ignore, usages: new[] { Usages.kToolUsage })]
+    [SettingsUIKeyboardAction(ToolActions.OffsetUp, modifierOptions: ModifierOptions.Ignore, usages: new[] { Usages.kToolUsage })]
+    [SettingsUIKeyboardAction(ToolActions.OffsetDown, modifierOptions: ModifierOptions.Ignore, usages: new[] { Usages.kToolUsage })]
+    [SettingsUIKeyboardAction(ToolActions.HeightUp, modifierOptions: ModifierOptions.Ignore, usages: new[] { Usages.kToolUsage })]
+    [SettingsUIKeyboardAction(ToolActions.HeightDown, modifierOptions: ModifierOptions.Ignore, usages: new[] { Usages.kToolUsage })]
     [SettingsUIKeyboardAction(ToolActions.Side, Usages.kToolUsage)]
     [SettingsUIKeyboardAction(ToolActions.Invert, Usages.kToolUsage)]
     [SettingsUIKeyboardAction(ToolActions.SwitchOffset, Usages.kToolUsage)]
-    [SettingsUIKeyboardAction(ToolActions.ShiftLeft, Usages.kToolUsage)]
-    [SettingsUIKeyboardAction(ToolActions.ShiftRight, Usages.kToolUsage)]
+    [SettingsUIKeyboardAction(ToolActions.ShiftLeft, modifierOptions: ModifierOptions.Ignore, usages: new[] { Usages.kToolUsage })]
+    [SettingsUIKeyboardAction(ToolActions.ShiftRight, modifierOptions: ModifierOptions.Ignore, usages: new[] { Usages.kToolUsage })]
     public class Settings : ModSetting
     {
         public const string GeneralGroup = "General";
