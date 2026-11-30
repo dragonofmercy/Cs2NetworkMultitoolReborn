@@ -46,10 +46,13 @@ namespace NetworkMultitool.Modes
             return Dragging != Drag.None;
         }
 
+        // A circle reaching out of the map stays draggable so it can be fixed.
+        private bool HasShape => _solver != null && Second != Entity.Null && (Result == SolveResult.Ok || Result == SolveResult.OutOfMap);
+
         /// <summary>What a click at the cursor would grab.</summary>
         private Drag Grab(ToolContext ctx)
         {
-            if (Second == Entity.Null || _solver == null || Result != SolveResult.Ok || !ctx.HasHit)
+            if (!HasShape || !ctx.HasHit)
                 return Drag.None;
             var distance = math.distance(Vec.Flat(ctx.MousePosition), Vec.Flat(_solver.Arc.Center));
             if (distance < GrabDistance)
@@ -93,7 +96,7 @@ namespace NetworkMultitool.Modes
 
         protected override void RenderShape(ToolContext ctx, Overlay overlay)
         {
-            if (_solver == null || Second == Entity.Null || Result != SolveResult.Ok)
+            if (!HasShape)
                 return;
             DrawHandles(ctx, overlay, _solver.Arc, Overlay.Gray, Dragging != Drag.None ? Dragging : Grab(ctx));
         }

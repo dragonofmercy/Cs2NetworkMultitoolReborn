@@ -179,6 +179,9 @@ namespace NetworkMultitool.Modes
             }
 
             _oneWay = First != Entity.Null || _picker.Picked ? net.OneWay(NewPrefab(ctx)) : 0;
+            // The Invert key is ignored for a two-way type: a leftover invert could not be undone.
+            if (_oneWay == 0)
+                _invert = false;
             HandleKeys(ctx);
             if (Second == Entity.Null)
                 return;
@@ -186,19 +189,21 @@ namespace NetworkMultitool.Modes
             if (_dirty)
             {
                 _dirty = false;
-                StartPoint = new Point(net.NodePosition(FirstNode), -net.DirectionAt(First, FirstNode)).Shifted(_shifts[0]);
-                EndPoint = new Point(net.NodePosition(SecondNode), -net.DirectionAt(Second, SecondNode)).Shifted(_shifts[1]);
+                StartPoint = new Point(net.EndPosition(First, FirstNode), -net.DirectionAt(First, FirstNode)).Shifted(_shifts[0]);
+                EndPoint = new Point(net.EndPosition(Second, SecondNode), -net.DirectionAt(Second, SecondNode)).Shifted(_shifts[1]);
                 Points.Clear();
                 // Both chosen ends on the same node would make a degenerate zero-length course.
                 Result = FirstNode == SecondNode ? SolveResult.WrongShape : Solve(ctx, Points);
                 ApplyHeights();
+                if (Result == SolveResult.Ok && !InMap(ctx))
+                    Result = SolveResult.OutOfMap;
             }
 
             if (Result != SolveResult.Ok)
                 return;
 
             // The preview built from last frame's definitions becomes permanent; nothing is emitted this frame.
-            if (ctx.Pressed(ToolAction.Apply))
+            if (ctx.Pressed(ToolAction.Apply) && ctx.AllowApply)
             {
                 ctx.ApplyMode = ApplyMode.Apply;
                 Reset();
@@ -273,6 +278,19 @@ namespace NetworkMultitool.Modes
                 var y = heights[i] + (i == 0 || i == last ? 0f : Height);
                 Points[i] = new Point(Vec.WithY(Points[i].Position, y), Points[i].Direction);
             }
+        }
+
+        // Port of CS1 CheckOutOfMap. Inner points only: an existing end node may sit on the map border.
+        private bool InMap(ToolContext ctx)
+        {
+            var margin = NewWidth(ctx) / 2f;
+            for (var i = 1; i < Points.Count - 1; i++)
+            {
+                if (!ctx.InMap(Points[i].Position, margin))
+                    return false;
+            }
+
+            return true;
         }
 
         private void HandleSelection(ToolContext ctx)
@@ -441,6 +459,7 @@ namespace NetworkMultitool.Modes
             switch (result)
             {
                 case SolveResult.WrongShape: return T("WrongShape");
+                case SolveResult.OutOfMap: return T("OutOfMap");
                 case SolveResult.NotIntersect: return T("NoIntersection");
                 default: return T("PressToCreate", KeyNames.Of(ToolAction.Apply));
             }

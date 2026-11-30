@@ -70,7 +70,7 @@ namespace NetworkMultitool.Modes
 
             _state = State.Possible;
             // The preview built from last frame's definitions becomes permanent; nothing is emitted this frame.
-            if (ctx.ApplyPressed || ctx.Pressed(ToolAction.Apply))
+            if ((ctx.ApplyPressed || ctx.Pressed(ToolAction.Apply)) && ctx.AllowApply)
             {
                 ctx.ApplyMode = ApplyMode.Apply;
                 return;

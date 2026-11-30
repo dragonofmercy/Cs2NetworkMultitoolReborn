@@ -75,9 +75,11 @@ namespace NetworkMultitool.Modes
             var positions = new float3[Nodes.Count];
             for (var i = 0; i < Nodes.Count; i++)
                 positions[i] = net.NodePosition(Nodes[i]);
+            var last = Nodes.Count - 1;
+            positions[0] = net.EndPosition(ChainEdge(ctx, 0), Nodes[0]);
+            positions[last] = net.EndPosition(ChainEdge(ctx, last - 1), Nodes[last]);
 
             // Without an outside guide, an end keeps the direction of its own chain edge: the chain becomes one smooth curve between its two end segments.
-            var last = Nodes.Count - 1;
             var startDir = _firstGuide == Entity.Null ? net.DirectionAt(ChainEdge(ctx, 0), Nodes[0]) : -net.DirectionAt(_firstGuide, Nodes[0]);
             var endDir = _lastGuide == Entity.Null ? net.DirectionAt(ChainEdge(ctx, last - 1), Nodes[last]) : -net.DirectionAt(_lastGuide, Nodes[last]);
             _points = LineArranger.Arrange(positions, startDir, endDir);

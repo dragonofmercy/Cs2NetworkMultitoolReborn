@@ -92,6 +92,7 @@ namespace NetworkMultitool.Localization
             ["SelectSecondSegment"] = "Selecione o segundo segmento",
             ["ClickNodeDirection"] = "Clique em um nó para mudar o sentido",
             ["WrongShape"] = "Forma inválida",
+            ["OutOfMap"] = "Fora do mapa",
             ["NoIntersection"] = "Sem interseção",
             ["LoopHintDrag"] = "mover o centro ou a borda do círculo",
             ["LoopHintSide"] = "direto/laço",

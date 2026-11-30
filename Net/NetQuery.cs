@@ -96,6 +96,13 @@ namespace NetworkMultitool.Net
 
         public Bezier4x3 Curve(Entity edge) => _em.GetComponentData<Curve>(edge).m_Bezier;
 
+        /// <summary>Where <paramref name="edge"/> really ends at <paramref name="node"/>, at the node height: a shifted ramp ends beside its node, and the game moves a node to the mean of its edge ends (NodeAlignSystem).</summary>
+        public float3 EndPosition(Entity edge, Entity node)
+        {
+            var bezier = Curve(edge);
+            return Vec.WithY(IsStart(edge, node) ? bezier.a : bezier.d, NodePosition(node).y);
+        }
+
         /// <summary>Flat normalized tangent leaving <paramref name="node"/> towards the inside of <paramref name="edge"/>.</summary>
         public float3 DirectionAt(Entity edge, Entity node)
         {

@@ -37,7 +37,7 @@ namespace NetworkMultitool.Modes
                 return;
 
             // The preview built from last frame's definitions becomes permanent; nothing is emitted this frame.
-            if (ctx.ApplyPressed || ctx.Pressed(ToolAction.Apply))
+            if ((ctx.ApplyPressed || ctx.Pressed(ToolAction.Apply)) && ctx.AllowApply)
             {
                 ctx.ApplyMode = ApplyMode.Apply;
                 return;
@@ -47,7 +47,7 @@ namespace NetworkMultitool.Modes
             var edgeB = edges[1];
             var a = net.OtherNode(edgeA, _node);
             var b = net.OtherNode(edgeB, _node);
-            var points = new[] { new Point(net.NodePosition(a), net.DirectionAt(edgeA, a)), new Point(net.NodePosition(b), -net.DirectionAt(edgeB, b)) };
+            var points = new[] { new Point(net.EndPosition(edgeA, a), net.DirectionAt(edgeA, a)), new Point(net.EndPosition(edgeB, b), -net.DirectionAt(edgeB, b)) };
 
             var emitter = ctx.Emitter();
             emitter.Delete(edgeA);

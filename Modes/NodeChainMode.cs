@@ -86,7 +86,7 @@ namespace NetworkMultitool.Modes
                 Nodes.RemoveAt(ctx.Hover == Nodes[0] ? 0 : Nodes.Count - 1);
                 OnChainChanged(ctx);
             }
-            else if (Nodes.Count >= MinNodes && ctx.Pressed(ToolAction.Apply))
+            else if (Nodes.Count >= MinNodes && ctx.Pressed(ToolAction.Apply) && CanApply(ctx))
             {
                 Apply(ctx);
                 Clear(ctx);
@@ -126,6 +126,9 @@ namespace NetworkMultitool.Modes
 
         /// <summary>Writes the result on the network; the chain holds at least <see cref="MinNodes"/> valid nodes. The chain is cleared afterwards.</summary>
         protected abstract void Apply(ToolContext ctx);
+
+        /// <summary>False refuses the validation and keeps the chain.</summary>
+        protected virtual bool CanApply(ToolContext ctx) => true;
 
         protected abstract void RenderPreview(ToolContext ctx, Overlay overlay);
 

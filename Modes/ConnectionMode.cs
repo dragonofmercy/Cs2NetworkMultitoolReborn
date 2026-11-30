@@ -24,7 +24,7 @@ namespace NetworkMultitool.Modes
         private float _lastSecondaryClick = -1f;
 
         /// <summary>All arcs are placed, even when they overlap: the circles stay visible and draggable so the shape can be fixed.</summary>
-        private bool HasArcs => _solver != null && Second != Entity.Null && FirstNode != SecondNode && (Result == SolveResult.Ok || Result == SolveResult.WrongShape);
+        private bool HasArcs => _solver != null && Second != Entity.Null && FirstNode != SecondNode && Result != SolveResult.NotIntersect;
 
         private int LastArc => _solver.Arcs.Count - 1;
 
@@ -45,6 +45,7 @@ namespace NetworkMultitool.Modes
             if (_solver == null || !_start.Equals(StartPoint) || !_end.Equals(EndPoint) || _width != NewWidth(ctx))
             {
                 var old = _solver;
+                var sameDirections = old != null && _start.Direction.Equals(StartPoint.Direction) && _end.Direction.Equals(EndPoint.Direction);
                 _start = StartPoint;
                 _end = EndPoint;
                 _width = NewWidth(ctx);
@@ -52,11 +53,22 @@ namespace NetworkMultitool.Modes
                 if (old != null)
                     _solver.CopyFrom(old);
 
-                // The edge sides are kept relative to the geometric default the new solver computed.
+                // A flipped circle keeps its side while the guides keep their directions (an end shift must not flip it back); otherwise it is flipped from the new geometric default.
                 if (_firstSwitched)
-                    _solver.SwitchSide(0);
+                {
+                    if (sameDirections)
+                        _solver.First.Turn = old.First.Turn;
+                    else
+                        _solver.SwitchSide(0);
+                }
+
                 if (_secondSwitched)
-                    _solver.SwitchSide(LastArc);
+                {
+                    if (sameDirections)
+                        _solver.Second.Turn = old.Second.Turn;
+                    else
+                        _solver.SwitchSide(LastArc);
+                }
             }
 
             return _solver.Solve(ctx.MaxSegmentLength, points);

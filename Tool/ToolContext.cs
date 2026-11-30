@@ -133,6 +133,12 @@ namespace NetworkMultitool.Tool
             return _actions.TryGetValue(action, out var proxy) && proxy.WasPressedThisFrame();
         }
 
+        /// <summary>The game accepts the preview built from last frame's definitions (money, overlaps, slope...). Modes using the Temp pipeline test it before setting <see cref="ApplyMode"/> to Apply, which checks nothing itself.</summary>
+        public bool AllowApply => _system.AllowApply;
+
+        /// <summary>True for a point at least <paramref name="margin"/> meters inside the playable area.</summary>
+        public bool InMap(float3 position, float margin) => _system.InMap(position, margin);
+
         /// <summary>The game renders its own Temp preview of the emitted courses (Hide game preview is off).</summary>
         public bool GamePreviewShown => Settings == null || !Settings.HideGamePreview;
 

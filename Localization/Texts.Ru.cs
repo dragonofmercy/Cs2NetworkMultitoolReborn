@@ -92,6 +92,7 @@ namespace NetworkMultitool.Localization
             ["SelectSecondSegment"] = "Выберите второй сегмент",
             ["ClickNodeDirection"] = "Щелкните узел, чтобы сменить направление",
             ["WrongShape"] = "Недопустимая форма",
+            ["OutOfMap"] = "За пределами карты",
             ["NoIntersection"] = "Нет пересечения",
             ["LoopHintDrag"] = "переместить центр или край окружности",
             ["LoopHintSide"] = "прямо/петля",

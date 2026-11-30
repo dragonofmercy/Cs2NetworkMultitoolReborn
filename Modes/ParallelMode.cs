@@ -90,15 +90,15 @@ namespace NetworkMultitool.Modes
 
             _oneWay = ctx.Net.OneWay(_prefab);
             HandleKeys(ctx);
-            _points = Solve(ctx);
-            if (UpdateDrag(ctx))
-                _points = Solve(ctx);
-
             var net = ctx.Net;
             var followTerrain = ctx.Settings != null && ctx.Settings.FollowTerrain && _height == 0f;
             foreach (var node in Nodes)
                 followTerrain &= math.all(math.abs(net.Elevation(node)) < 1f);
             _followTerrain = followTerrain;
+
+            _points = Solve(ctx);
+            if (UpdateDrag(ctx))
+                _points = Solve(ctx);
 
             // A picked segment also gives its upgrades (bike lanes, trees...); its direction has no relation to the path, so they are not swapped.
             var chainEdge = ChainEdge(ctx, 0);
@@ -143,6 +143,8 @@ namespace NetworkMultitool.Modes
         // The preview built from last frame's definitions becomes permanent; the base clears the chain so nothing is emitted this frame.
         protected override void Apply(ToolContext ctx) => ctx.ApplyMode = ApplyMode.Apply;
 
+        protected override bool CanApply(ToolContext ctx) => ctx.AllowApply;
+
         protected override void RenderPreview(ToolContext ctx, Overlay overlay)
         {
             if (_points.Count >= 2)
@@ -170,30 +172,38 @@ namespace NetworkMultitool.Modes
                 var half = ctx.Net.PrefabWidth(_prefab) / 2f;
                 for (var i = 0; i < _points.Count - 1 && !_hovering; i++)
                 {
-                    var y = (_points[i].Position.y + _points[i + 1].Position.y) / 2f;
-                    if (math.abs(ParallelSolver.SignedOffset(CourseEmitter.Fit(_points[i], _points[i + 1]), ctx.MouseAtHeight(y))) <= half)
-                    {
-                        _hovering = true;
-                        _grabY = y;
-                    }
+                    var curve = Vec.ConstantSlope(CourseEmitter.Fit(_points[i], _points[i + 1]));
+                    // From the mean height to the height of the closest point: the ends of a long sloped piece are far from the mean.
+                    _grabY = (_points[i].Position.y + _points[i + 1].Position.y) / 2f;
+                    MathUtils.Distance(curve.xz, Cursor(ctx).xz, out var t);
+                    _grabY = MathUtils.Position(curve, t).y;
+                    _hovering = MathUtils.Distance(curve.xz, Cursor(ctx).xz, out _) <= half;
                 }
             }
 
             if (_hovering && ctx.ApplyPressed)
             {
                 _dragging = true;
-                _grabDelta = ParallelSolver.SignedOffset(_edges, ctx.MouseAtHeight(_grabY)) - (_left ? _shift : -_shift);
+                _grabDelta = ParallelSolver.SignedOffset(_edges, Cursor(ctx)) - (_left ? _shift : -_shift);
             }
 
             if (!_dragging || !ctx.HasHit)
                 return false;
             // The grab height stays fixed during the drag, so the preview follows the cursor at the height it was taken.
-            var signed = ParallelSolver.SignedOffset(_edges, ctx.MouseAtHeight(_grabY)) - _grabDelta;
-            _left = signed >= 0f;
-            _shift = ctx.Snap(math.abs(signed));
+            var signed = ParallelSolver.SignedOffset(_edges, Cursor(ctx)) - _grabDelta;
+            var left = signed >= 0f;
+            var shift = ctx.Snap(math.abs(signed));
+            // A plain click must not freeze the automatic offset.
+            if (left == _left && math.abs(shift - _shift) < 1e-3f)
+                return false;
+            _left = left;
+            _shift = shift;
             _shiftEdited = true;
             return true;
         }
+
+        // Where the cursor points on the preview: on the ground when it follows the terrain, else at the grab height.
+        private float3 Cursor(ToolContext ctx) => _followTerrain ? ctx.MousePosition : ctx.MouseAtHeight(_grabY);
 
         private void HandleKeys(ToolContext ctx)
         {

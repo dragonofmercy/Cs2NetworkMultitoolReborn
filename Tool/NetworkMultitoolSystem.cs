@@ -57,6 +57,14 @@ namespace NetworkMultitool.Tool
             return Game.Simulation.TerrainUtils.SampleHeight(ref data, position);
         }
 
+        internal bool InMap(float3 position, float margin)
+        {
+            var min = m_Terrain.playableOffset;
+            return math.all(position.xz >= min + margin) && math.all(position.xz <= min + m_Terrain.playableArea - margin);
+        }
+
+        internal bool AllowApply => GetAllowApply();
+
         internal string PrefabName(Entity prefab) => prefab != Entity.Null && m_PrefabSystem.TryGetPrefab(prefab, out PrefabBase value) && value != null ? value.name : "?";
 
         protected override void OnCreate()
@@ -288,8 +296,10 @@ namespace NetworkMultitool.Tool
             if (hasHit)
                 m_Context.MousePosition = hit.m_HitPosition;
             var mouse = UnityEngine.InputSystem.Mouse.current;
-            m_Context.ApplyPressed = applyAction.WasPressedThisFrame();
-            // Mouse read directly too: the Apply binding is blocked while Shift is held, which would end a Shift+drag.
+            // Mouse read directly: the Apply binding is blocked while a modifier is held (no Shift+click, and a Shift+drag would end), and fires again when that modifier is released with the button down.
+            var left = mouse?.leftButton;
+            var leftActive = left != null && (left.isPressed || left.wasReleasedThisFrame);
+            m_Context.ApplyPressed = applyAction.enabled && (leftActive ? left.wasPressedThisFrame && !m_Context.CtrlHeld : applyAction.WasPressedThisFrame());
             m_Context.ApplyHeld = applyAction.IsPressed() || (mouse != null && mouse.leftButton.isPressed);
             m_Context.SecondaryPressed = secondaryApplyAction.WasPressedThisFrame();
             m_Context.PickPressed = m_Context.CtrlHeld && mouse != null && mouse.leftButton.wasPressedThisFrame;

@@ -92,6 +92,7 @@ namespace NetworkMultitool.Localization
             ["SelectSecondSegment"] = "选择第二个路段",
             ["ClickNodeDirection"] = "点击节点以改变方向",
             ["WrongShape"] = "形状无效",
+            ["OutOfMap"] = "超出地图",
             ["NoIntersection"] = "无交点",
             ["LoopHintDrag"] = "移动圆心或圆边",
             ["LoopHintSide"] = "直接/环形",
