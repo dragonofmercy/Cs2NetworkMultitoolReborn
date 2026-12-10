@@ -121,7 +121,6 @@ namespace NetworkMultitool.Geometry
         /// <summary>Sets the radius so the circle passes through a dragged edge position, keeping the direct/loop choice.</summary>
         public void SetEdge(float3 position)
         {
-
             if (!intersects)
                 return;
 
