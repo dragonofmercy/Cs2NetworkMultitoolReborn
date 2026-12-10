@@ -55,10 +55,54 @@ namespace NetworkMultitool.Tests
         }
 
         [Fact]
-        public void Loop_ParallelGuides_NotIntersect()
+        public void Loop_OpposedParallelGuides_NotIntersect()
         {
-            var solver = new LoopSolver(P(0, 0, 0, 1, 0), P(0, 0, 50, 1, 0), MinRadius, MaxRadius);
+            var solver = new LoopSolver(P(0, 0, 0, 1, 0), P(100, 0, 50, -1, 0), MinRadius, MaxRadius);
             Assert.Equal(SolveResult.NotIntersect, solver.Solve(40f, new List<Point>()));
+        }
+
+        [Theory]
+        // end x, z: level ends, end ahead, start ahead, gap on the other side
+        [InlineData(0, 340)]
+        [InlineData(100, 340)]
+        [InlineData(-100, 340)]
+        [InlineData(100, -340)]
+        public void Loop_ParallelGuides_HalfTurn(float ex, float ez)
+        {
+            var start = P(0, 0, 0, 1, 0);
+            var end = P(ex, 0, ez, 1, 0);
+            var solver = new LoopSolver(start, end, MinRadius, MaxRadius);
+            var pts = new List<Point>();
+            Assert.Equal(SolveResult.Ok, solver.Solve(40f, pts));
+            AssertContinuous(pts, start, end, 40f);
+            Assert.Equal(170f, solver.Arc.Radius, 3);
+            Assert.Equal(math.PI, solver.Arc.Angle, 3);
+            Assert.True(math.distance(new float3(math.max(ex, 0f), 0, ez / 2f), solver.Arc.Center) < 1e-2f, $"center {solver.Arc.Center}");
+            Assert.True(Vec.DotXZ(solver.Arc.StartDir, start.Direction) > 0.999f, $"start dir {solver.Arc.StartDir}");
+            // Radius keys cannot break the tangency.
+            solver.Radius = 50f;
+            Assert.Equal(170f, solver.Radius, 3);
+        }
+
+        [Fact]
+        public void Loop_ParallelGuides_GapBelowMinimum_WrongShape()
+        {
+            var solver = new LoopSolver(P(0, 0, 0, 1, 0), P(0, 0, 20, 1, 0), MinRadius, MaxRadius);
+            Assert.Equal(SolveResult.WrongShape, solver.Solve(40f, new List<Point>()));
+        }
+
+        [Theory]
+        // Direct: the circle touches the nearer node (corner 100 m from the start, 60 m from the end).
+        [InlineData(100, 60, 0, -1, 60)]
+        // Corner 100 m behind the start: the smallest loop reaches back to it.
+        [InlineData(-100, -60, 0, 1, 100)]
+        public void Loop_DefaultRadius_NoStraightAtNearerEnd(float ex, float ez, float edx, float edz, float expected)
+        {
+            var solver = new LoopSolver(P(0, 0, 0, 1, 0), P(ex, 0, ez, edx, edz), MinRadius, MaxRadius);
+            var pts = new List<Point>();
+            Assert.Equal(SolveResult.Ok, solver.Solve(40f, pts));
+            Assert.Equal(expected, solver.Radius, 2);
+            Assert.True(solver.StartStraight.IsShort || solver.EndStraight.IsShort);
         }
 
         [Fact]

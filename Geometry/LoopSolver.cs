@@ -17,8 +17,12 @@ namespace NetworkMultitool.Geometry
         private readonly float guideAngle;
         private readonly float3 centerLinePos;
         private readonly float3 centerLineDir;
+        private readonly bool parallel;
+        private readonly float halfGap;
+        private readonly float3 uTurnCenter;
+        private readonly float3 uTurnSide;
 
-        private float radius = 50f;
+        private float radius;
         private float minInsideRadius;
         private float maxInsideRadius;
         private float minOutsideRadius;
@@ -38,7 +42,25 @@ namespace NetworkMultitool.Geometry
             centerLinePos = Vec.WithY((start.Position + start.Direction * startT + end.Position + end.Direction * endT) / 2f, height);
             centerLineDir = Vec.NormalizeXZ(start.Direction + end.Direction);
 
+            // Guides heading the same way without a usable crossing: a half turn as wide as the gap, level with the node further ahead.
+            // shortcut: guides crossing beyond 5 km are treated as parallel, leaving a kink of half their angle at each end; solve them exactly if that shows.
+            if (!intersects && Vec.DotXZ(start.Direction, end.Direction) > 0f)
+            {
+                var gap = Vec.Flat(end.Position - start.Position);
+                var along = Vec.DotXZ(gap, centerLineDir);
+                var lateral = gap - centerLineDir * along;
+                halfGap = math.length(lateral) / 2f;
+                parallel = halfGap > 0.5f;
+                if (parallel)
+                {
+                    uTurnSide = lateral / (2f * halfGap);
+                    uTurnCenter = Vec.WithY(start.Position + centerLineDir * math.max(along, 0f) + lateral / 2f, height);
+                }
+            }
+
             CalculateLimits();
+            // The largest direct circle (or smallest loop) leaves no straight at the nearer end; CS1 started at 50 m, which near-parallel guides push kilometres away.
+            radius = parallel ? halfGap : PossibleDirect ? maxInsideRadius : minOutsideRadius;
         }
 
         public Arc Arc { get; } = new Arc();
@@ -49,8 +71,8 @@ namespace NetworkMultitool.Geometry
         public bool ForceLoop { get; set; }
         public bool IsDirect => PossibleDirect && !ForceLoop;
 
-        public float MinRadius => IsDirect ? minInsideRadius : minOutsideRadius;
-        public float MaxRadius => IsDirect ? maxInsideRadius : maxOutsideRadius;
+        public float MinRadius => parallel ? halfGap : IsDirect ? minInsideRadius : minOutsideRadius;
+        public float MaxRadius => parallel ? halfGap : IsDirect ? maxInsideRadius : maxOutsideRadius;
 
         public float Radius
         {
@@ -114,22 +136,35 @@ namespace NetworkMultitool.Geometry
         public SolveResult Solve(float maxSegmentLength, List<Point> points)
         {
             points.Clear();
-            if (!intersects)
+            if (!intersects && !parallel)
                 return SolveResult.NotIntersect;
 
             CalculateLimits();
             Radius = radius;
-
-            var turn = Turn;
-            var distant = radius / math.sin(HalfAbsGuideAngle);
             Arc.Height = height;
-            Arc.Turn = turn;
-            Arc.MinRadius = MinRadius;
-            Arc.MaxRadius = MaxRadius;
             Arc.Radius = radius;
-            Arc.Center = centerLinePos + centerLineDir * (IsDirect ? -distant : distant);
-            Arc.StartRadiusDir = Vec.Turn90(start.Direction, turn == Turn.Left);
-            Arc.EndRadiusDir = Vec.Turn90(end.Direction, turn == Turn.Right);
+
+            if (parallel)
+            {
+                // The radius is set by the gap: only the network's minimum can refuse it.
+                Arc.MinRadius = minPossibleRadius;
+                Arc.MaxRadius = float.MaxValue;
+                Arc.Center = uTurnCenter;
+                Arc.StartRadiusDir = -uTurnSide;
+                Arc.EndRadiusDir = uTurnSide;
+                Arc.Turn = Vec.DotXZ(Vec.Turn90(-uTurnSide, true), centerLineDir) > 0f ? Turn.Right : Turn.Left;
+            }
+            else
+            {
+                var turn = Turn;
+                var distant = radius / math.sin(HalfAbsGuideAngle);
+                Arc.Turn = turn;
+                Arc.MinRadius = MinRadius;
+                Arc.MaxRadius = MaxRadius;
+                Arc.Center = centerLinePos + centerLineDir * (IsDirect ? -distant : distant);
+                Arc.StartRadiusDir = Vec.Turn90(start.Direction, turn == Turn.Left);
+                Arc.EndRadiusDir = Vec.Turn90(end.Direction, turn == Turn.Right);
+            }
 
             var startPos = Vec.WithY(start.Position, height);
             var endPos = Vec.WithY(end.Position, height);
