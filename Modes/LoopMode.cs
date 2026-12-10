@@ -14,6 +14,8 @@ namespace NetworkMultitool.Modes
         private Point _start;
         private Point _end;
         private float _width;
+        private Entity _startNode;
+        private Entity _endNode;
 
         public override ToolModeId Id => ToolModeId.Loop;
 
@@ -24,7 +26,10 @@ namespace NetworkMultitool.Modes
         {
             if (_solver == null || !_start.Equals(StartPoint) || !_end.Equals(EndPoint) || _width != NewWidth(ctx))
             {
-                var old = _solver;
+                // Settings carry over a shift or a type change, not other ends: a radius or loop choice from another pair can throw the circle kilometres away.
+                var old = FirstNode == _startNode && SecondNode == _endNode ? _solver : null;
+                _startNode = FirstNode;
+                _endNode = SecondNode;
                 _start = StartPoint;
                 _end = EndPoint;
                 _width = NewWidth(ctx);
