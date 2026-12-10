@@ -34,6 +34,7 @@ namespace NetworkMultitool.Modes
                     // ForceLoop first: the radius clamp depends on it.
                     _solver.ForceLoop = old.ForceLoop;
                     _solver.Radius = old.Radius;
+                    _solver.Advance = old.Advance;
                 }
             }
 
@@ -92,6 +93,7 @@ namespace NetworkMultitool.Modes
             else
                 _solver.SetEdge(ctx.MousePosition);
             _solver.Radius = ctx.Snap(_solver.Radius);
+            _solver.Advance = ctx.Snap(_solver.Advance);
         }
 
         protected override void RenderShape(ToolContext ctx, Overlay overlay)

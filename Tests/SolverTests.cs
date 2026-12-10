@@ -85,6 +85,24 @@ namespace NetworkMultitool.Tests
         }
 
         [Fact]
+        public void Loop_ParallelGuides_DraggedCenterPushesHalfTurn()
+        {
+            var start = P(0, 0, 0, 1, 0);
+            var end = P(100, 0, 340, 1, 0);
+            var solver = new LoopSolver(start, end, MinRadius, MaxRadius);
+            solver.SetCenter(new float3(250, 0, 100));
+            var pts = new List<Point>();
+            Assert.Equal(SolveResult.Ok, solver.Solve(40f, pts));
+            AssertContinuous(pts, start, end, 40f);
+            Assert.True(math.distance(new float3(250, 0, 170), solver.Arc.Center) < 1e-2f, $"center {solver.Arc.Center}");
+            Assert.Equal(170f, solver.Arc.Radius, 3);
+
+            // Never behind the node further ahead.
+            solver.SetCenter(new float3(-50, 0, 170));
+            Assert.Equal(0f, solver.Advance);
+        }
+
+        [Fact]
         public void Loop_ParallelGuides_GapBelowMinimum_WrongShape()
         {
             var solver = new LoopSolver(P(0, 0, 0, 1, 0), P(0, 0, 20, 1, 0), MinRadius, MaxRadius);

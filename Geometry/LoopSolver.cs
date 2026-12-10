@@ -23,6 +23,7 @@ namespace NetworkMultitool.Geometry
         private readonly float3 uTurnSide;
 
         private float radius;
+        private float advance;
         private float minInsideRadius;
         private float maxInsideRadius;
         private float minOutsideRadius;
@@ -80,12 +81,25 @@ namespace NetworkMultitool.Geometry
             set => radius = math.clamp(value, MinRadius, MaxRadius);
         }
 
+        /// <summary>How far a half turn between parallel guides sits beyond the node further ahead, adding a straight on both sides.</summary>
+        public float Advance
+        {
+            get => advance;
+            set => advance = math.max(value, 0f);
+        }
+
         private float HalfAbsGuideAngle => math.abs(guideAngle) / 2f;
         private Turn Turn => IsDirect == guideAngle >= 0f ? Turn.Right : Turn.Left;
 
         /// <summary>Port of the MiddleCircle.CenterPos setter: derives the radius (and possibly the loop mode) from a dragged center.</summary>
         public void SetCenter(float3 position)
         {
+            if (parallel)
+            {
+                Advance = Vec.DotXZ(position - uTurnCenter, centerLineDir);
+                return;
+            }
+
             if (!intersects)
                 return;
 
@@ -107,6 +121,7 @@ namespace NetworkMultitool.Geometry
         /// <summary>Sets the radius so the circle passes through a dragged edge position, keeping the direct/loop choice.</summary>
         public void SetEdge(float3 position)
         {
+
             if (!intersects)
                 return;
 
@@ -149,7 +164,7 @@ namespace NetworkMultitool.Geometry
                 // The radius is set by the gap: only the network's minimum can refuse it.
                 Arc.MinRadius = minPossibleRadius;
                 Arc.MaxRadius = float.MaxValue;
-                Arc.Center = uTurnCenter;
+                Arc.Center = uTurnCenter + centerLineDir * advance;
                 Arc.StartRadiusDir = -uTurnSide;
                 Arc.EndRadiusDir = uTurnSide;
                 Arc.Turn = Vec.DotXZ(Vec.Turn90(-uTurnSide, true), centerLineDir) > 0f ? Turn.Right : Turn.Left;
