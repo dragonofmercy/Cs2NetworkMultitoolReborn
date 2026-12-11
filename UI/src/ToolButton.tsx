@@ -12,7 +12,7 @@ export const ToolButton = () => {
     const t = useText();
     const tooltip = (
         <div className={styles.tooltip}>
-            <div className={styles.tooltipTitle}>Network Multitool</div>
+            <div className={styles.tooltipTitle}>Network Multitool Reborn</div>
             <div className={styles.tooltipText}>{t("UI.Tooltip", "Edit roads and rails: add or remove nodes, set slopes, arrange nodes and connect segments with curves.")}</div>
             {keys && (
                 <div className={styles.tooltipKeys}>

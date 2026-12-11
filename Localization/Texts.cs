@@ -55,7 +55,7 @@ namespace NetworkMultitool.Localization
         private static readonly Dictionary<string, string> En = new Dictionary<string, string>
         {
             // Options screen
-            ["Settings.Title"] = "Network Multitool",
+            ["Settings.Title"] = "Network Multitool Reborn",
             ["Group.General"] = "General",
             ["Group.Keybindings"] = "Keybindings",
             ["Option.SegmentLength"] = "Segment length",
@@ -162,7 +162,7 @@ namespace NetworkMultitool.Localization
 
         private static readonly Dictionary<string, string> Fr = new Dictionary<string, string>
         {
-            ["Settings.Title"] = "Network Multitool",
+            ["Settings.Title"] = "Network Multitool Reborn",
             ["Group.General"] = "Général",
             ["Group.Keybindings"] = "Raccourcis",
             ["Option.SegmentLength"] = "Longueur des segments",

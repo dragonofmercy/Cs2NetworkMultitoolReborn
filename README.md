@@ -1,6 +1,6 @@
-# Network Multitool (Cities: Skylines II)
+# Network Multitool Reborn (Cities: Skylines II)
 
-![Network Multitool preview](.github/preview.jpg)
+![Network Multitool Reborn preview](.github/preview.jpg)
 
 [![Donate](https://img.shields.io/badge/Donate-Ko--fi-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/dragonofmercy)
 

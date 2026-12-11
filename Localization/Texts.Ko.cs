@@ -7,7 +7,7 @@ namespace NetworkMultitool.Localization
         private static readonly Dictionary<string, string> Ko = new Dictionary<string, string>
         {
             // Options screen
-            ["Settings.Title"] = "Network Multitool",
+            ["Settings.Title"] = "Network Multitool Reborn",
             ["Group.General"] = "일반",
             ["Group.Keybindings"] = "키 설정",
             ["Option.SegmentLength"] = "세그먼트 길이",

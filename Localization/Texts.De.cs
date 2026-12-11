@@ -7,7 +7,7 @@ namespace NetworkMultitool.Localization
         private static readonly Dictionary<string, string> De = new Dictionary<string, string>
         {
             // Options screen
-            ["Settings.Title"] = "Network Multitool",
+            ["Settings.Title"] = "Network Multitool Reborn",
             ["Group.General"] = "Allgemein",
             ["Group.Keybindings"] = "Tastenbelegung",
             ["Option.SegmentLength"] = "Segmentlänge",
