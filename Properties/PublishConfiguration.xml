@@ -62,4 +62,5 @@ With a one-way road, the preview shows the traffic direction with arrows and Ctr
 * Fix - One-way direction no longer stays inverted after picking a two-way type</ChangeLog>
 	<!--External link. supported types are discord, github, youtube, twitch, x, paypal, patreon, buymeacoffee, kofi, crowdin, gitlab-->
 	<ExternalLink Type="github" Url="https://github.com/dragonofmercy/Cs2NetworkMultitoolReborn" />
+	<ExternalLink Type="kofi" Url="https://ko-fi.com/dragonofmercy" />
 </Publish>
